@@ -3,6 +3,7 @@ import * as Sentry from '@sentry/react-native';
 import * as authService from '../services/authService';
 import { queryClient } from '../config/queryClient';
 import type { AuthCredentials } from '../types/salesforce';
+import { authLog, authLogError } from '../utils/authLog';
 
 type AuthStatus = 'checking' | 'signedOut' | 'signedIn';
 
@@ -38,23 +39,29 @@ export const useAuthStore = create<AuthState>()(set => ({
 
   // Call once on app start: restores an existing Salesforce session if there is one
   checkSession: async () => {
+    authLog(`checkSession: start (waiting ${STARTUP_DELAY_MS}ms for native side)`);
     await wait(STARTUP_DELAY_MS);
     try {
       const credentials = await authService.getCredentials();
       setSentryUser(credentials);
       set({ credentials, status: 'signedIn' });
+      authLog('checkSession: status -> signedIn (main screen)');
     } catch {
       set({ credentials: null, status: 'signedOut' });
+      authLog('checkSession: status -> signedOut (Login screen)');
     }
   },
 
   login: async () => {
+    authLog('login: button pressed');
     set({ isBusy: true, error: null });
     try {
       const credentials = await authService.authenticate();
       setSentryUser(credentials);
       set({ credentials, status: 'signedIn' });
+      authLog('login: status -> signedIn (main screen)');
     } catch (err) {
+      authLogError('login: failed, staying on Login screen', err);
       Sentry.captureException(err);
       set({
         error: 'Login failed: ' + authService.toErrorMessage(err),
@@ -62,6 +69,7 @@ export const useAuthStore = create<AuthState>()(set => ({
       });
     } finally {
       set({ isBusy: false });
+      authLog('login: finished');
     }
   },
 
