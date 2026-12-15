@@ -1,10 +1,12 @@
 #!/usr/bin/env node
 /**
- * Writes the iOS Salesforce settings from src/config/env.ts:
+ * Writes the iOS Salesforce settings for the active environment in
+ * config/environments.json (see config/README.md):
  *   - ios/Tsign/bootconfig.plist (consumer key, redirect URI)
  *   - SFDCOAuthLoginHost in ios/Tsign/Info.plist
  *
- * Android reads the same values in android/app/build.gradle.
+ * Runs automatically as the "Sync Salesforce config" build phase in Xcode.
+ * Android reads the same file in android/app/build.gradle.
  *
  * Usage: node scripts/sync-salesforce-config.js [--check]
  *   --check  exit 1 if the iOS files are out of date, without writing them.
@@ -13,8 +15,8 @@ const fs = require('fs');
 const path = require('path');
 
 const root = path.resolve(__dirname, '..');
-const envTsRelative = path.join('src', 'config', 'env.ts');
-const envTsPath = path.join(root, envTsRelative);
+const configRelative = path.join('config', 'environments.json');
+const configPath = path.join(root, configRelative);
 const bootconfigPath = path.join(root, 'ios', 'Tsign', 'bootconfig.plist');
 const infoPlistPath = path.join(root, 'ios', 'Tsign', 'Info.plist');
 const check = process.argv.includes('--check');
@@ -28,45 +30,32 @@ const fail = msg => {
   process.exit(1);
 };
 
-if (!fs.existsSync(envTsPath)) {
-  fail(`${envTsRelative} not found.`);
+if (!fs.existsSync(configPath)) {
+  fail(`${configRelative} not found.`);
 }
 
-// Strip comments so commented-out keys are ignored, keeping string contents intact.
-const stripComments = source =>
-  source.replace(
-    /(['"`])(?:\\.|(?!\1)[^\\])*\1|\/\*[\s\S]*?\*\/|\/\/[^\n]*/g,
-    match => (match.startsWith('/') ? '' : match),
-  );
+let config;
+try {
+  config = JSON.parse(fs.readFileSync(configPath, 'utf8'));
+} catch (e) {
+  fail(`${configRelative} is not valid JSON: ${e.message}`);
+}
 
-const envSource = stripComments(fs.readFileSync(envTsPath, 'utf8'));
-
-// Reads `KEY: 'value'` (single, double or backtick quotes; may span lines after the colon).
-const readString = key => {
-  const pattern = new RegExp(
-    `\\b${key}\\s*:\\s*(['"\`])((?:\\\\.|(?!\\1)[^\\\\])*)\\1`,
-  );
-  const match = envSource.match(pattern);
-  if (!match) {
-    fail(
-      `${envTsRelative} is missing ${key} (it must be a plain string literal)`,
-    );
-  }
-  if (match[1] === '`' && match[2].includes('${')) {
-    fail(`${envTsRelative}: ${key} must not use template expressions`);
-  }
-  return match[2].replace(/\\(.)/g, '$1').trim();
-};
+const envName = config.activeEnv;
+const selected = config.environments && config.environments[envName];
+if (!selected) {
+  fail(`${configRelative}: activeEnv "${envName}" is not defined in "environments"`);
+}
 
 const env = {};
 for (const key of ['SF_CONSUMER_KEY', 'SF_REDIRECT_URI', 'SF_LOGIN_HOST']) {
-  env[key] = readString(key);
+  env[key] = typeof selected[key] === 'string' ? selected[key].trim() : '';
   if (!env[key]) {
-    fail(`${envTsRelative}: ${key} is empty`);
+    fail(`${configRelative}: ${key} is empty for environment "${envName}"`);
   }
 }
 if (/^https?:\/\//.test(env.SF_LOGIN_HOST)) {
-  fail(`${envTsRelative}: SF_LOGIN_HOST must not include http:// or https://`);
+  fail(`${configRelative}: SF_LOGIN_HOST must not include http:// or https:// (environment "${envName}")`);
 }
 
 const xml = s =>
@@ -78,7 +67,7 @@ const xml = s =>
 
 const bootconfig = `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!-- Generated from src/config/env.ts by scripts/sync-salesforce-config.js. Do not edit. -->
+<!-- Generated from config/environments.json by scripts/sync-salesforce-config.js. Do not edit. -->
 <plist version="1.0">
 <dict>
 	<key>remoteAccessConsumerKey</key>
@@ -124,8 +113,8 @@ if (check) {
 
 for (const [file, content] of stale) {
   fs.writeFileSync(file, content);
-  console.log(`Updated ${path.relative(root, file)}`);
+  console.log(`Updated ${path.relative(root, file)} (${envName})`);
 }
 if (!stale.length) {
-  console.log('Salesforce config already up to date.');
+  console.log(`Salesforce config already up to date (${envName}).`);
 }

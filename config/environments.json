@@ -1,0 +1,26 @@
+{
+  "activeEnv": "preuat",
+  "environments": {
+    "preuat": {
+      "SF_CONSUMER_KEY": "3MVG9Ic9oHEvR5ZUVuLc5PZ1capWvZXnf7MLyE8EQmYIk_.ZR4gdkydwBUcz3zPKmYCX9VTq3okMAM36skfj8",
+      "SF_REDIRECT_URI": "com.tsign://oauthredirect",
+      "SF_LOGIN_HOST": "tesseractapps-au-uat--preuat.sandbox.my.site.com/TSignApp",
+      "sentryDsn": "",
+      "stripePublishableKey": ""
+    },
+    "uat": {
+      "SF_CONSUMER_KEY": "",
+      "SF_REDIRECT_URI": "com.tsign://oauthredirect",
+      "SF_LOGIN_HOST": "",
+      "sentryDsn": "",
+      "stripePublishableKey": ""
+    },
+    "prod": {
+      "SF_CONSUMER_KEY": "",
+      "SF_REDIRECT_URI": "com.tsign://oauthredirect",
+      "SF_LOGIN_HOST": "",
+      "sentryDsn": "",
+      "stripePublishableKey": ""
+    }
+  }
+}

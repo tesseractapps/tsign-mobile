@@ -76,11 +76,12 @@ yarn-error.log
 
 android/app/libs
 android/keystores/debug.keystore
-# Generated from .env
+# Generated from config/environments.json
 android/app/src/generated/
 
-# Local environment (copy .env.example to .env)
+# Never commit local env/secret files (app config lives in config/environments.json)
 .env
+.env.*
 
 ios
 ./ios
