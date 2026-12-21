@@ -1,5 +1,5 @@
 import React from 'react';
-import Svg, { Circle, Path } from 'react-native-svg';
+import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
 export type IconName =
   | 'home'
@@ -8,7 +8,8 @@ export type IconName =
   | 'signature'
   | 'contacts'
   | 'profile'
-  | 'logout';
+  | 'logout'
+  | 'organisation';
 
 interface IconProps {
   name: IconName;
@@ -76,6 +77,16 @@ export default function Icon({
       )}
       {name === 'logout' && (
         <Path {...common} d="M9 21 H5 V3 H9 M16 17 L21 12 L16 7 M21 12 H9" />
+      )}
+      {name === 'organisation' && (
+        <>
+          <Rect {...common} x={4} y={3} width={16} height={18} rx={1} />
+          <Path
+            {...common}
+            d="M8 7 H10 M14 7 H16 M8 11 H10 M14 11 H16 M8 15 H10 M14 15 H16"
+          />
+          <Path {...common} d="M10 21 V17 H14 V21" />
+        </>
       )}
     </Svg>
   );

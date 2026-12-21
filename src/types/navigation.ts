@@ -1,6 +1,7 @@
 import type { NavigatorScreenParams } from '@react-navigation/native';
 
 // Bottom tabs inside the drawer's Home screen
+
 export type HomeTabParamList = {
   HomeTab: undefined;
   Documents: undefined;
@@ -13,13 +14,29 @@ export type HomeTabParamList = {
 export type DrawerParamList = {
   Home: NavigatorScreenParams<HomeTabParamList>;
   Profile: undefined;
+  MyOrganisation: undefined;
 };
 
+export type EditProfileParams = {
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  street: string;
+  city: string;
+  state: string;
+  postalCode: string;
+  country: string;
+};
 // Root stack: Login when signed out; Main (drawer) + modals when signed in
 export type RootStackParamList = {
   Login: undefined;
   Main: NavigatorScreenParams<DrawerParamList>;
   NewDocument: undefined;
+  SubscriptionDetails: undefined;
+  BillingInformation: undefined;
+  PaymentHistory: undefined;
+  EditProfile: EditProfileParams;
 };
 
 // Lets useNavigation() know about root routes everywhere in the app

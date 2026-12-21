@@ -7,7 +7,10 @@ import type { RootStackParamList } from '../types/navigation';
 import LoginScreen from '../screens/auth/LoginScreen';
 import NewDocumentScreen from '../screens/documents/NewDocumentScreen';
 import AppDrawer from './AppDrawer';
-
+import SubscriptionScreen from '../screens/profile/SubscriptionScreen';
+import BillingInformationScreen from '../screens/profile/BillingInformationScreen';
+import PaymentHistoryScreen from '../screens/profile/PaymentHistoryScreen';
+import EditProfileScreen from '../screens/profile/EditProfileScreen';
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
 export default function RootNavigator(): React.JSX.Element {
@@ -50,6 +53,42 @@ export default function RootNavigator(): React.JSX.Element {
           options={{ statusBarStyle: 'dark' }}
         />
       )}
+      <Stack.Screen
+        name="SubscriptionDetails"
+        component={SubscriptionScreen}
+        options={{
+          title: 'Subscription Details',
+          headerBackTitle: 'Back',
+          headerShown: true,
+        }}
+      />
+      <Stack.Screen
+        name="BillingInformation"
+        component={BillingInformationScreen}
+        options={{
+          title: 'Billing Information',
+          headerBackTitle: 'Back',
+          headerShown: true,
+        }}
+      />
+      <Stack.Screen
+        name="PaymentHistory"
+        component={PaymentHistoryScreen}
+        options={{
+          title: 'Payment History & Invoice',
+          headerBackTitle: 'Back',
+          headerShown: true,
+        }}
+      />
+      <Stack.Screen
+        name="EditProfile"
+        component={EditProfileScreen}
+        options={{
+          title: 'Edit Profile',
+          headerBackTitle: 'Back',
+          headerShown: true,
+        }}
+      />
     </Stack.Navigator>
   );
 }

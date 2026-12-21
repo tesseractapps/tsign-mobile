@@ -18,7 +18,6 @@ export default function LoginScreen(): React.JSX.Element {
   return (
     <SafeAreaView style={styles.safeArea}>
       <View style={styles.container}>
-        {/* Brand */}
         <View style={styles.brand}>
           <View style={styles.logo}>
             <Text style={styles.logoText}>T</Text>

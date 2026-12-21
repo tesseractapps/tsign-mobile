@@ -7,6 +7,7 @@ import type { DrawerParamList, HomeTabParamList } from '../types/navigation';
 import HomeTabs from './HomeTabs';
 import AppDrawerContent from './AppDrawerContent';
 import ProfileScreen from '../screens/profile/ProfileScreen';
+import OrganisationScreen from '../screens/organisation/OrganisationScreen';
 
 const Drawer = createDrawerNavigator<DrawerParamList>();
 
@@ -46,6 +47,17 @@ export default function AppDrawer(): React.JSX.Element {
               <Icon name="home" color={color} size={size} />
             ),
           };
+        }}
+      />
+      <Drawer.Screen
+        name="MyOrganisation"
+        component={OrganisationScreen}
+        options={{
+          title: 'My Organisation',
+          drawerLabel: 'My Organisation',
+          drawerIcon: ({ color, size }) => (
+            <Icon name="organisation" color={color} size={size} />
+          ),
         }}
       />
       <Drawer.Screen
