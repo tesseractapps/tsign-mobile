@@ -8,6 +8,7 @@ import HomeTabs from './HomeTabs';
 import AppDrawerContent from './AppDrawerContent';
 import ProfileScreen from '../screens/profile/ProfileScreen';
 import OrganisationScreen from '../screens/organisation/OrganisationScreen';
+import TicketingScreen from '../screens/ticketing/TicketingScreen';
 
 const Drawer = createDrawerNavigator<DrawerParamList>();
 
@@ -70,6 +71,26 @@ export default function AppDrawer(): React.JSX.Element {
           ),
         }}
       />
+      <Drawer.Screen
+        name="Ticketing"
+        component={TicketingScreen}
+        options={{
+          title: 'Ticketing',
+          drawerIcon: ({ color, size }) => (
+            <Icon name="profile" color={color} size={size} />
+          ),
+        }}
+      />
+      {/* <Drawer.Screen
+        name="CreateTicket"
+        component={CreateTicketScreen}
+        options={{
+          title: 'Create Ticket',
+          drawerIcon: ({ color, size }) => (
+            <Icon name="profile" color={color} size={size} />
+          ),
+        }}
+      /> */}
     </Drawer.Navigator>
   );
 }

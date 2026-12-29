@@ -1,5 +1,5 @@
 import { soqlQuery, getUserId } from './salesforceApi';
-
+import { net } from 'react-native-force';
 export type OrganisationDetailsRow = {
   Id: string;
   Name: string;
@@ -8,7 +8,12 @@ export type OrganisationDetailsRow = {
   Legal_Name__c: string | null;
   Business_Type__c: string | null;
   Market__c: string | null;
-  Address_Latest__c: string | null;
+  Address_Latest__c: string | null; // formula — read only
+  Address__Street__s: string | null; // ← new
+  Address__City__s: string | null; // ← new
+  Address__StateCode__s: string | null; // ← new
+  Address__PostalCode__s: string | null; // ← new
+  Address__CountryCode__s: string | null; // ← new
   Account_Type__c: string | null;
   Active__c: boolean | null;
   Interval__c: string | null;
@@ -60,13 +65,15 @@ export async function fetchOrganisationModule(): Promise<OrganisationModuleData>
 
   const orgRes = await soqlQuery<OrganisationDetailsRow>(
     `SELECT Id, Name, Email__c, Phone__c, Legal_Name__c, Business_Type__c,
-            Market__c, Address_Latest__c,
-            Account_Type__c, Active__c, Interval__c,
-            Plan_Start_Date__c, Plan_End_Date__c,
-            Billing_Phone__c, Billing_Email__c, Billing_Address__c
-     FROM TSign_Organisation__c
-     WHERE Id = '${orgId}'
-     LIMIT 1`,
+          Market__c, Address_Latest__c,
+          Address__Street__s, Address__City__s, Address__StateCode__s,
+          Address__PostalCode__s, Address__CountryCode__s,
+          Account_Type__c, Active__c, Interval__c,
+          Plan_Start_Date__c, Plan_End_Date__c,
+          Billing_Phone__c, Billing_Email__c, Billing_Address__c
+   FROM TSign_Organisation__c
+   WHERE Id = '${orgId}'
+   LIMIT 1`,
   );
   const org = orgRes.records[0];
   if (!org) throw new Error('Organisation not found');
@@ -95,4 +102,27 @@ export async function fetchOrganisationModule(): Promise<OrganisationModuleData>
     primaryContact,
     invoices,
   };
+}
+
+function updateAsync(
+  objtype: string,
+  id: string,
+  fields: Record<string, unknown>,
+): Promise<any> {
+  return new Promise((resolve, reject) => {
+    net.update(
+      objtype,
+      id,
+      fields,
+      (response: any) => resolve(response),
+      (error: any) => reject(error),
+    );
+  });
+}
+
+export async function updateOrganisation(
+  orgId: string,
+  fields: Record<string, unknown>,
+): Promise<any> {
+  return updateAsync('TSign_Organisation__c', orgId, fields);
 }

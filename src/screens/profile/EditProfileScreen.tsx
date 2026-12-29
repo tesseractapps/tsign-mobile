@@ -15,6 +15,9 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { RootStackParamList } from '../../types/navigation';
 import { updateStaffProfile } from '../../services/profileService';
+import AddressForm from '../../components/address/AddressForm';
+import type { AddressData } from '../../components/address/addressTypes';
+import { GOOGLE_API_KEY } from '../../../src/config/google';
 
 type EditProfileRoute = RouteProp<RootStackParamList, 'EditProfile'>;
 
@@ -39,11 +42,14 @@ export default function EditProfileScreen(): React.JSX.Element {
   const [firstName, setFirstName] = useState(initialFirstName);
   const [lastName, setLastName] = useState(initialLastName);
   const [phone, setPhone] = useState(initialPhone);
-  const [street, setStreet] = useState(initialStreet);
-  const [city, setCity] = useState(initialCity);
-  const [stateCode, setStateCode] = useState(initialState);
-  const [postalCode, setPostalCode] = useState(initialPostalCode);
-  const [country, setCountry] = useState(initialCountry);
+
+  const [address, setAddress] = useState<AddressData>({
+    street: initialStreet,
+    city: initialCity,
+    state: initialState,
+    postalCode: initialPostalCode,
+    country: initialCountry,
+  });
 
   const mutation = useMutation({
     mutationFn: updateStaffProfile,
@@ -63,11 +69,11 @@ export default function EditProfileScreen(): React.JSX.Element {
       First_Name__c: firstName,
       Last_Name__c: lastName,
       Phone__c: phone,
-      Address__Street__s: street,
-      Address__City__s: city,
-      Address__StateCode__s: stateCode,
-      Address__PostalCode__s: postalCode,
-      Address__CountryCode__s: country,
+      Address__Street__s: address.street,
+      Address__City__s: address.city,
+      Address__StateCode__s: address.state,
+      Address__PostalCode__s: address.postalCode,
+      Address__CountryCode__s: address.country,
     });
   };
 
@@ -76,11 +82,12 @@ export default function EditProfileScreen(): React.JSX.Element {
       style={styles.screen}
       contentContainerStyle={styles.container}
       showsVerticalScrollIndicator={false}
+      keyboardShouldPersistTaps="handled"
+      nestedScrollEnabled={true}
     >
       <View style={styles.card}>
-        <Text style={styles.cardTitle}>General Details</Text>
+        <Text style={styles.cardTitle}>Personal Details</Text>
 
-        {/* Editable name fields */}
         <EditableField
           label="First Name"
           value={firstName}
@@ -93,11 +100,7 @@ export default function EditProfileScreen(): React.JSX.Element {
           onChangeText={setLastName}
           placeholder="Enter last name"
         />
-
-        {/* Non-editable email */}
         <ReadOnlyField label="Email ID" value={email} />
-
-        {/* Editable contact + address */}
         <EditableField
           label="Contact No."
           value={phone}
@@ -105,36 +108,14 @@ export default function EditProfileScreen(): React.JSX.Element {
           keyboardType="phone-pad"
           placeholder="Enter contact number"
         />
-        <EditableField
-          label="Street"
-          value={street}
-          onChangeText={setStreet}
-          placeholder="Enter street address"
-        />
-        <EditableField
-          label="City"
-          value={city}
-          onChangeText={setCity}
-          placeholder="Enter city"
-        />
-        <EditableField
-          label="State"
-          value={stateCode}
-          onChangeText={setStateCode}
-          placeholder="Enter state"
-        />
-        <EditableField
-          label="Postal Code"
-          value={postalCode}
-          onChangeText={setPostalCode}
-          keyboardType="number-pad"
-          placeholder="Enter postal code"
-        />
-        <EditableField
-          label="Country"
-          value={country}
-          onChangeText={setCountry}
-          placeholder="Enter country"
+      </View>
+
+      <View style={styles.card}>
+        <Text style={styles.cardTitle}>Address</Text>
+        <AddressForm
+          value={address}
+          onChange={setAddress}
+          googleApiKey={GOOGLE_API_KEY}
         />
       </View>
 
@@ -197,14 +178,8 @@ function EditableField({
 }
 
 const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-    backgroundColor: '#F5F7FA',
-  },
-  container: {
-    padding: 20,
-    paddingBottom: 40,
-  },
+  screen: { flex: 1, backgroundColor: '#F5F7FA' },
+  container: { padding: 20, paddingBottom: 40 },
   card: {
     backgroundColor: '#FFFFFF',
     borderRadius: 12,
@@ -220,24 +195,15 @@ const styles = StyleSheet.create({
     color: '#0C78BA',
     marginBottom: 16,
   },
-  fieldRow: {
-    marginBottom: 14,
-  },
-  fieldLabel: {
-    fontSize: 14,
-    color: '#8F8F8F',
-    marginBottom: 6,
-  },
+  fieldRow: { marginBottom: 14 },
+  fieldLabel: { fontSize: 14, color: '#8F8F8F', marginBottom: 6 },
   readOnlyBox: {
     backgroundColor: '#F3F4F6',
     borderRadius: 8,
     paddingHorizontal: 12,
     paddingVertical: 12,
   },
-  readOnlyText: {
-    fontSize: 16,
-    color: '#666C8E',
-  },
+  readOnlyText: { fontSize: 16, color: '#666C8E' },
   input: {
     backgroundColor: '#F9FAFB',
     borderWidth: 1,
@@ -254,12 +220,6 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
     alignItems: 'center',
   },
-  saveButtonDisabled: {
-    opacity: 0.6,
-  },
-  saveButtonText: {
-    color: '#FFFFFF',
-    fontSize: 16,
-    fontWeight: '600',
-  },
+  saveButtonDisabled: { opacity: 0.6 },
+  saveButtonText: { color: '#FFFFFF', fontSize: 16, fontWeight: '600' },
 });

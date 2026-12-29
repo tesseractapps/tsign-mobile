@@ -1,0 +1,219 @@
+import React, { useState } from 'react';
+import {
+  View,
+  Text,
+  TextInput,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  Alert,
+  ActivityIndicator,
+} from 'react-native';
+import { useNavigation, useRoute } from '@react-navigation/native';
+import type { RouteProp } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import type { RootStackParamList } from '../../types/navigation';
+import { updateContact } from '../../services/contactServices';
+import AddressForm from '../../components/address/AddressForm';
+import type { AddressData } from '../../components/address/addressTypes';
+import { GOOGLE_API_KEY } from '../../../src/config/google';
+
+type EditContactRoute = RouteProp<RootStackParamList, 'EditContact'>;
+
+export default function EditContactScreen(): React.JSX.Element {
+  const navigation =
+    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const route = useRoute<EditContactRoute>();
+  const queryClient = useQueryClient();
+
+  const {
+    contactId,
+    firstName: initialFirstName,
+    lastName: initialLastName,
+    email: initialEmail,
+    phone: initialPhone,
+    street: initialStreet = '',
+    city: initialCity = '',
+    state: initialState = '',
+    postalCode: initialPostalCode = '',
+    country: initialCountry = '',
+  } = route.params;
+
+  const [firstName, setFirstName] = useState(initialFirstName);
+  const [lastName, setLastName] = useState(initialLastName);
+  const [email, setEmail] = useState(initialEmail);
+  const [phone, setPhone] = useState(initialPhone);
+
+  const [address, setAddress] = useState<AddressData>({
+    street: initialStreet,
+    city: initialCity,
+    state: initialState,
+    postalCode: initialPostalCode,
+    country: initialCountry,
+  });
+
+  const mutation = useMutation({
+    mutationFn: (payload: { contactId: string; fields: Record<string, any> }) =>
+      updateContact(payload.contactId, payload.fields),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['tsignContacts'] });
+      Alert.alert('Success', 'Contact updated successfully', [
+        { text: 'OK', onPress: () => navigation.goBack() },
+      ]);
+    },
+    onError: (err: any) => {
+      Alert.alert('Error', err?.message ?? 'Failed to update contact');
+    },
+  });
+
+  const handleSave = () => {
+    mutation.mutate({
+      contactId,
+      fields: {
+        First_Name__c: firstName,
+        Last_Name__c: lastName,
+        Email__c: email,
+        Contact_Number__c: phone,
+        Address__Street__s: address.street,
+        Address__City__s: address.city,
+        Address__StateCode__s: address.state,
+        Address__PostalCode__s: address.postalCode,
+        Address__CountryCode__s: address.country,
+      },
+    });
+  };
+
+  return (
+    <ScrollView
+      style={styles.screen}
+      contentContainerStyle={styles.container}
+      showsVerticalScrollIndicator={false}
+      keyboardShouldPersistTaps="handled"
+    >
+      <View style={styles.card}>
+        <Text style={styles.cardTitle}>General Details</Text>
+
+        <EditableField
+          label="First Name"
+          value={firstName}
+          onChangeText={setFirstName}
+          placeholder="Enter first name"
+        />
+        <EditableField
+          label="Last Name"
+          value={lastName}
+          onChangeText={setLastName}
+          placeholder="Enter last name"
+        />
+        <EditableField
+          label="Email ID"
+          value={email}
+          onChangeText={setEmail}
+          placeholder="Enter email"
+          keyboardType="email-address"
+        />
+        <EditableField
+          label="Contact No."
+          value={phone}
+          onChangeText={setPhone}
+          keyboardType="phone-pad"
+          placeholder="Enter contact number"
+        />
+      </View>
+
+      <View style={styles.card}>
+        <Text style={styles.cardTitle}>Address</Text>
+        <AddressForm
+          value={address}
+          onChange={setAddress}
+          googleApiKey={GOOGLE_API_KEY}
+        />
+      </View>
+
+      <TouchableOpacity
+        style={[
+          styles.saveButton,
+          mutation.isPending && styles.saveButtonDisabled,
+        ]}
+        onPress={handleSave}
+        disabled={mutation.isPending}
+        activeOpacity={0.8}
+      >
+        {mutation.isPending ? (
+          <ActivityIndicator color="#FFFFFF" />
+        ) : (
+          <Text style={styles.saveButtonText}>Save Changes</Text>
+        )}
+      </TouchableOpacity>
+    </ScrollView>
+  );
+}
+
+function EditableField({
+  label,
+  value,
+  onChangeText,
+  placeholder,
+  keyboardType,
+}: {
+  label: string;
+  value: string;
+  onChangeText: (text: string) => void;
+  placeholder?: string;
+  keyboardType?: 'default' | 'phone-pad' | 'number-pad' | 'email-address';
+}) {
+  return (
+    <View style={styles.fieldRow}>
+      <Text style={styles.fieldLabel}>{label}</Text>
+      <TextInput
+        style={styles.input}
+        value={value}
+        onChangeText={onChangeText}
+        placeholder={placeholder}
+        placeholderTextColor="#B0B0B0"
+        keyboardType={keyboardType ?? 'default'}
+      />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: '#F5F7FA' },
+  container: { padding: 20, paddingBottom: 40 },
+  card: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 12,
+    padding: 15,
+    marginBottom: 20,
+    shadowColor: '#000',
+    shadowOpacity: 0.03,
+    shadowRadius: 6,
+  },
+  cardTitle: {
+    fontSize: 16,
+    fontWeight: '500',
+    color: '#0C78BA',
+    marginBottom: 16,
+  },
+  fieldRow: { marginBottom: 14 },
+  fieldLabel: { fontSize: 14, color: '#8F8F8F', marginBottom: 6 },
+  input: {
+    backgroundColor: '#F9FAFB',
+    borderWidth: 1,
+    borderColor: '#EEF0F4',
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    fontSize: 16,
+    color: '#000000',
+  },
+  saveButton: {
+    backgroundColor: '#0C78BA',
+    borderRadius: 12,
+    paddingVertical: 16,
+    alignItems: 'center',
+  },
+  saveButtonDisabled: { opacity: 0.6 },
+  saveButtonText: { color: '#FFFFFF', fontSize: 16, fontWeight: '600' },
+});

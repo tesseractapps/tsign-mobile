@@ -102,13 +102,13 @@ export default function ProfileScreen(): React.JSX.Element {
         <DetailRow label="Country :" value={staff?.Address__CountryCode__s} />
       </SectionCard>
       <MenuCard
-        title="Subscription"
+        title="Subscription & Billing Details"
         onPress={() => navigation.navigate('SubscriptionDetails')}
       />
-      <MenuCard
+      {/* <MenuCard
         title="Billing Information"
         onPress={() => navigation.navigate('BillingInformation')}
-      />
+      /> */}
       <MenuCard
         title="Payment History & Invoice"
         onPress={() => navigation.navigate('PaymentHistory')}

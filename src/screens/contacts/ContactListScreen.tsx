@@ -11,10 +11,13 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import { Search, Mic, UserPen } from 'lucide-react-native';
 import { fetchContacts, ContactRow } from '../../services/contactServices';
-
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import type { RootStackParamList } from '../../types/navigation';
 export default function ContactsScreen(): React.JSX.Element {
   const [search, setSearch] = useState('');
-
+  const navigation =
+    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const {
     data = [],
     isLoading,
@@ -53,7 +56,15 @@ export default function ContactsScreen(): React.JSX.Element {
       </View>
     );
   }
-
+  function formatAddress(addr: any): string | null {
+    if (!addr) return null;
+    if (typeof addr === 'string') return addr;
+    return (
+      [addr.street, addr.city, addr.state, addr.postalCode, addr.country]
+        .filter(Boolean)
+        .join(', ') || null
+    );
+  }
   const renderItem = ({ item, index }: { item: ContactRow; index: number }) => {
     const fullName =
       [item.First_Name__c, item.Last_Name__c].filter(Boolean).join(' ') ||
@@ -75,7 +86,24 @@ export default function ContactsScreen(): React.JSX.Element {
             <Text style={styles.contactName}>{fullName}</Text>
           </View>
 
-          <TouchableOpacity style={styles.editBtn} activeOpacity={0.7}>
+          <TouchableOpacity
+            style={styles.editBtn}
+            activeOpacity={0.7}
+            onPress={() =>
+              navigation.navigate('EditContact', {
+                contactId: item.Id,
+                firstName: item.First_Name__c ?? '',
+                lastName: item.Last_Name__c ?? '',
+                email: item.Email__c ?? '',
+                phone: item.Contact_Number__c ?? '',
+                street: item.Address__Street__s ?? '',
+                city: item.Address__City__s ?? '',
+                state: item.Address__StateCode__s ?? '',
+                postalCode: item.Address__PostalCode__s ?? '',
+                country: item.Address__CountryCode__s ?? '',
+              })
+            }
+          >
             <UserPen size={20} color="#8A8F98" />
           </TouchableOpacity>
         </View>
@@ -86,11 +114,14 @@ export default function ContactsScreen(): React.JSX.Element {
         <View style={styles.details}>
           <DetailLine label="Email :" value={item.Email__c} />
           <DetailLine label="Contact :" value={item.Contact_Number__c} />
-          <DetailLine label="Address :" value={item.Address_Data__c} />
+          <DetailLine
+            label="Address :"
+            value={formatAddress(item.Address_Data__c)}
+          />
         </View>
 
         {/* Bottom-right index number */}
-        <Text style={styles.indexNumber}>{index + 1}</Text>
+        {/* <Text style={styles.indexNumber}>{index + 1}</Text> */}
       </View>
     );
   };
@@ -113,12 +144,12 @@ export default function ContactsScreen(): React.JSX.Element {
         </View>
       </View>
 
-      <View style={styles.countRow}>
+      {/* <View style={styles.countRow}>
         <Text style={styles.countText}>
           <Text style={styles.countBold}>{filtered.length}</Text> /{' '}
           {data.length}
         </Text>
-      </View>
+      </View> */}
 
       <FlatList
         data={filtered}
@@ -190,7 +221,11 @@ const styles = StyleSheet.create({
   countText: { fontSize: 14, color: '#8A8F98' },
   countBold: { color: '#1A1A1A', fontWeight: '700' },
 
-  listContent: { paddingHorizontal: 16, paddingBottom: 40 },
+  listContent: {
+    paddingHorizontal: 16,
+    paddingVertical: 20,
+    paddingBottom: 40,
+  },
 
   card: {
     backgroundColor: '#FFFFFF',
@@ -211,15 +246,21 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginRight: 12,
   },
-  avatarText: { color: '#FFF', fontSize: 18, fontWeight: '700' },
+  avatarText: { color: '#FFF', fontSize: 16, fontWeight: '700' },
   headerInfo: { flex: 1 },
   userNameLabel: {
     fontSize: 12,
     color: '#939598',
     fontWeight: '400',
     marginBottom: 2,
+    letterSpacing: 0.8,
   },
-  contactName: { fontSize: 14, fontWeight: '500', color: '#000000' },
+  contactName: {
+    fontSize: 14,
+    fontWeight: '500',
+    color: '#000000',
+    letterSpacing: 0.8,
+  },
   editBtn: { padding: 6 },
 
   divider: {
@@ -241,14 +282,15 @@ const styles = StyleSheet.create({
     fontWeight: '400',
     lineHeight: 20,
     color: '#939598',
+    letterSpacing: 0.8,
   },
   detailValue: {
     flex: 1,
-    fontSize: 16,
+    fontSize: 14,
     fontWeight: '400',
     lineHeight: 20,
     color: '#000000',
-    letterSpacing: 0.2,
+    letterSpacing: 0.8,
   },
 
   indexNumber: {

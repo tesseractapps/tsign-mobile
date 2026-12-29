@@ -34,6 +34,17 @@ export default function SubscriptionScreen(): React.JSX.Element {
 
   const { org } = data;
 
+  const billingAddress = org?.Billing_Address__c
+    ? [
+        org.Billing_Address__c.street,
+        org.Billing_Address__c.city,
+        org.Billing_Address__c.state,
+        org.Billing_Address__c.postalCode,
+        org.Billing_Address__c.country,
+      ]
+        .filter(Boolean)
+        .join(', ')
+    : null;
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.container}>
       <SectionCard title="Subscription Details">
@@ -41,6 +52,11 @@ export default function SubscriptionScreen(): React.JSX.Element {
         <DetailRow label="Account Type :" value={org?.Account_Type__c} />
         <DetailRow label="Plan Start :" value={org?.Plan_Start_Date__c} />
         <DetailRow label="Plan End :" value={org?.Plan_End_Date__c} />
+      </SectionCard>
+      <SectionCard title="Billing Information">
+        <DetailRow label="Phone :" value={org?.Billing_Phone__c} />
+        <DetailRow label="Email :" value={org?.Billing_Email__c} />
+        <DetailRow label="Address :" value={billingAddress} />
       </SectionCard>
     </ScrollView>
   );

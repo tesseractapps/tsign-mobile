@@ -15,6 +15,8 @@ export type DrawerParamList = {
   Home: NavigatorScreenParams<HomeTabParamList>;
   Profile: undefined;
   MyOrganisation: undefined;
+  Ticketing: undefined;
+  CreateTicket: undefined;
 };
 
 export type EditProfileParams = {
@@ -28,6 +30,20 @@ export type EditProfileParams = {
   postalCode: string;
   country: string;
 };
+
+export type EditContactScreenParams = {
+  contactId: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  street: string;
+  city: string;
+  state: string;
+  postalCode: string;
+  country: string;
+};
+
 // Root stack: Login when signed out; Main (drawer) + modals when signed in
 export type RootStackParamList = {
   Login: undefined;
@@ -37,6 +53,25 @@ export type RootStackParamList = {
   BillingInformation: undefined;
   PaymentHistory: undefined;
   EditProfile: EditProfileParams;
+  EditContact: EditContactScreenParams;
+  Ticketing: undefined;
+  CreateTicket: undefined;
+  EditOrganisation: {
+    orgId: string;
+    email: string;
+    phone: string;
+    legalName: string;
+    businessType: string;
+    market: string;
+    street: string;
+    city: string;
+    state: string;
+    postalCode: string;
+    country: string;
+  };
+  OrgSubscriptionBilling: undefined;
+  OrgPaymentHistory: undefined;
+  FacilityList: undefined;
 };
 
 // Lets useNavigation() know about root routes everywhere in the app

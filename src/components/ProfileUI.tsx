@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, Image, StyleSheet, TouchableOpacity } from 'react-native';
-import { ChevronRight, BadgeCheck, Pencil } from 'lucide-react-native';
+import { ChevronRight, BadgeCheck, UserPen } from 'lucide-react-native';
 
 const COLORS = {
   background: '#F5F7FA',
@@ -43,7 +43,7 @@ export function SectionCard({
         <Text style={styles.cardTitle}>{title}</Text>
         {onEditPress && (
           <TouchableOpacity onPress={onEditPress} activeOpacity={0.7}>
-            <Pencil size={18} color={COLORS.primary} />
+            <UserPen size={18} color={COLORS.primary} />
           </TouchableOpacity>
         )}
       </View>
@@ -203,6 +203,7 @@ const styles = StyleSheet.create({
     lineHeight: 20,
     fontWeight: '400',
     color: COLORS.textSecondary,
+    letterSpacing: 0.8,
   },
   detailValue: {
     flex: 1,
@@ -210,6 +211,7 @@ const styles = StyleSheet.create({
     color: COLORS.textPrimary,
     fontWeight: '400',
     left: 5,
+    letterSpacing: 0.8,
   },
   menuCard: {
     backgroundColor: COLORS.menuBg,
@@ -225,5 +227,6 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '600',
     color: COLORS.menuText,
+    letterSpacing: 0.5,
   },
 });
