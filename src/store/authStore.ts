@@ -4,6 +4,7 @@ import * as authService from '../services/authService';
 import { queryClient } from '../config/queryClient';
 import type { AuthCredentials } from '../types/salesforce';
 import { authLog, authLogError } from '../utils/authLog';
+import { reportError } from '../utils/reportError';
 
 type AuthStatus = 'checking' | 'signedOut' | 'signedIn';
 
@@ -59,10 +60,11 @@ export const useAuthStore = create<AuthState>()(set => ({
       const credentials = await authService.authenticate();
       setSentryUser(credentials);
       set({ credentials, status: 'signedIn' });
+      Sentry.logger.info('Salesforce login succeeded');
       authLog('login: status -> signedIn (main screen)');
     } catch (err) {
       authLogError('login: failed, staying on Login screen', err);
-      Sentry.captureException(err);
+      reportError('Salesforce login', err);
       set({
         error: 'Login failed: ' + authService.toErrorMessage(err),
         status: 'signedOut',
@@ -77,8 +79,9 @@ export const useAuthStore = create<AuthState>()(set => ({
     set({ isBusy: true });
     try {
       await authService.logout();
+      Sentry.logger.info('Salesforce logout succeeded');
     } catch (err) {
-      Sentry.captureException(err);
+      reportError('Salesforce logout', err);
     } finally {
       // Drop cached data from the previous user
       queryClient.clear();

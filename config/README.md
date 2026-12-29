@@ -23,3 +23,19 @@ Only public values belong here. Secrets (consumer secret, Stripe secret keys, pa
 stay on a server.
 
 `scripts/sync-salesforce-config.js --check` fails if the iOS files are out of date.
+
+## Sentry
+
+Started in `src/config/sentry.ts`. All environments share the `tsign-mobile` project; filter by the
+`environment` tag (`preuat`, `uat`, `prod`, or `<env>-development` for dev builds).
+
+Release builds upload source maps (and, on iOS, debug symbols) so production stack traces are
+readable. This needs an organization auth token in a git-ignored `.env.sentry-build-plugin` file in
+the project root:
+
+```
+SENTRY_AUTH_TOKEN=sntrys_...
+```
+
+On CI, set `SENTRY_AUTH_TOKEN` as a secret instead. Release builds fail without a token; set
+`SENTRY_DISABLE_AUTO_UPLOAD=true` to build without uploading.
